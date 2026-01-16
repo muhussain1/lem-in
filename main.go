@@ -51,5 +51,6 @@ func main() {
 }
 
 func ReadLines(data string) []string {
+	data = strings.ReplaceAll(data, "\r\n", "\n")
 	return strings.Split(strings.TrimSpace(data), "\n")
 }
