@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"lemin/utils"
+	"lem-in/utils"
 )
 
 func main() {
@@ -29,7 +29,7 @@ func main() {
 		return
 	}
 
-	if antCount >= 1000000 {
+	if antCount >= 5000{
 				fmt.Println("ERROR: too many ants")
 				return
 	}
@@ -41,7 +41,7 @@ func main() {
 
 	paths := utils.Bfs(graph, start, end)
 	if len(paths) == 0 {
-		fmt.Println("ERROR:no patj between the start and end")
+		fmt.Println("ERROR:no path between the start and end")
 		return
 	}
 
