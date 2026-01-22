@@ -5,66 +5,75 @@ import (
 	"strings"
 )
 
-func SimulateAnts(antCount int, paths [][]string, end string) {
-	positions := make([]int, antCount)
-	antPathIndices := make([]int, antCount)
-	for i := range antPathIndices {
-		antPathIndices[i] = -1
+func RunSimulation(antCount int, routes [][]string, destination string) {
+	antProgress := make([]int, antCount)
+	antRoutes := make([]int, antCount)
+	
+	for i := range antRoutes {
+		antRoutes[i] = -1
 	}
 
-	pathUsage := make([]int, len(paths))
-	done := false
+	routeLoad := make([]int, len(routes))
+	
+	allAntsFinished := false
 
-	for !done {
-		done = true
-		moves := []string{}
-		occupied := map[string]bool{}
+	for !allAntsFinished {
+		allAntsFinished = true
+		var turnMoves []string
+		roomsOccupied := make(map[string]bool)
 
-		for i := 0; i < antCount; i++ {
-			if antPathIndices[i] != -1 && positions[i] >= len(paths[antPathIndices[i]])-1 {
+		for antID := 0; antID < antCount; antID++ {
+			if antRoutes[antID] != -1 && antProgress[antID] >= len(routes[antRoutes[antID]])-1 {
 				continue
 			}
 
-			if antPathIndices[i] == -1 {
-				bestIdx := 0
-				bestCost := len(paths[0]) + pathUsage[0]
-
-				for j := 1; j < len(paths); j++ {
-					cost := len(paths[j]) + pathUsage[j]
-					if cost < bestCost {
-						bestCost = cost
-						bestIdx = j
-					}
-				}
-
-				antPathIndices[i] = bestIdx
-				pathUsage[bestIdx]++
+			if antRoutes[antID] == -1 {
+				routeIdx := selectBestRoute(routes, routeLoad)
+				antRoutes[antID] = routeIdx
+				routeLoad[routeIdx]++
 			}
 
-			pathIdx := antPathIndices[i]
-			path := paths[pathIdx]
-			pos := positions[i]
+			routeIdx := antRoutes[antID]
+			currentRoute := routes[routeIdx]
+			currentPos := antProgress[antID]
 
-			if pos >= len(path)-1 {
+			if currentPos >= len(currentRoute)-1 {
 				continue
 			}
 
-			nextRoom := path[pos+1]
-			if nextRoom != end && occupied[nextRoom] {
+			nextRoom := currentRoute[currentPos+1]
+			
+			if nextRoom != destination && roomsOccupied[nextRoom] {
 				continue
 			}
 
-			positions[i]++
-			if nextRoom != end {
-				occupied[nextRoom] = true
+			antProgress[antID]++
+			if nextRoom != destination {
+				roomsOccupied[nextRoom] = true
 			}
 
-			moves = append(moves, fmt.Sprintf("L%d-%s", i+1, nextRoom))
-			done = false
+			moveNotation := fmt.Sprintf("L%d-%s", antID+1, nextRoom)
+			turnMoves = append(turnMoves, moveNotation)
+			allAntsFinished = false
 		}
 
-		if len(moves) > 0 {
-			fmt.Println(strings.Join(moves, " "))
+		if len(turnMoves) > 0 {
+			fmt.Println(strings.Join(turnMoves, " "))
 		}
 	}
+}
+
+func selectBestRoute(routes [][]string, routeLoad []int) int {
+	bestIdx := 0
+	bestCost := len(routes[0]) + routeLoad[0]
+
+	for i := 1; i < len(routes); i++ {
+		cost := len(routes[i]) + routeLoad[i]
+		if cost < bestCost {
+			bestCost = cost
+			bestIdx = i
+		}
+	}
+
+	return bestIdx
 }
