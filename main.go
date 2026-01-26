@@ -27,13 +27,13 @@ func main() {
 	numAnts, startRoom, endRoom, colony := utils.ParseFarmData(inputLines)
 	
 	if err := utils.ValidateFarm(numAnts, startRoom, endRoom, colony); err != nil {
-		fmt.Println("ERROR:", err)
+		fmt.Println("ERROR: invalid data format")
 		return
 	}
 
 	allRoutes := utils.FindAllPaths(colony, startRoom, endRoom)
 	if len(allRoutes) == 0 {
-		fmt.Println("ERROR: no path between the start and end")
+		fmt.Println("ERROR: invalid data format")
 		return
 	}
 
